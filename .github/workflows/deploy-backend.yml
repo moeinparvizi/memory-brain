@@ -37,6 +37,7 @@ jobs:
             exit 1
           fi
 
+          # Deploy the commit from this push even if main advances while the job is queued.
           curl --silent --fail --max-time 30 --get --data-urlencode "ref=$GITHUB_SHA" \
             --output /dev/null "$RENDER_DEPLOY_HOOK_URL" || {
             echo "::error::Render rejected the deploy hook request."
