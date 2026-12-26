@@ -11,11 +11,6 @@ import { SearchComponent } from './shared/components/search/search.component';
   standalone: true,
   imports: [RouterOutlet, SidebarComponent, HeaderComponent, SearchComponent],
   template: `
-    <div class="glass-wallpaper" aria-hidden="true">
-      <span class="wallpaper-orb wallpaper-orb--large"></span>
-      <span class="wallpaper-orb wallpaper-orb--side"></span>
-      <span class="wallpaper-orb wallpaper-orb--small"></span>
-    </div>
     @if (!isLoginPage) {
       <div class="flex min-h-screen">
         <app-sidebar></app-sidebar>

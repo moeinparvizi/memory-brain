@@ -136,7 +136,7 @@ Public authentication requires a separate Firebase project: enable Email/Passwor
 
 For the Render service, set `TRUST_PROXY=1` so the authentication rate limit uses the client address behind its proxy. Only use this setting behind one trusted proxy. The older Google and phone endpoints remain disabled unless their separate backend settings are configured.
 
-The current Render service uses the public repository URL. For later backend changes, use **Render → memory-brain-api → Manual Deploy → Deploy latest commit**; automatic Render deploys for public URL repositories require a Blueprint or an authorized Git provider connection. Frontend changes deploy automatically through GitHub Actions.
+The current Render service uses the public repository URL. To automate backend deployments from GitHub Actions, copy **Render → memory-brain-api → Settings → Deploy Hook** into the GitHub Actions repository secret `RENDER_DEPLOY_HOOK_URL`. Keep the hook URL private. Backend changes pushed to `main` trigger the hook and the workflow waits for the matching revision at `/api/v1/health`. Run **Deploy backend to Render** manually from the Actions tab to deploy the current commit. GitHub Pages deploys the frontend independently on pushes to `main`.
 
 Render Free services sleep after inactivity, so the first API call can take longer. Database providers have their own storage/activity quotas. The Render Free database expires after 30 days and is not used by this configuration. No paid plan is required by `render.yaml`.
 

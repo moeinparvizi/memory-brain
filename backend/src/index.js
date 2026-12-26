@@ -43,7 +43,11 @@ app.use('/api/v1/search', searchRoutes);
 app.use('/api/v1/summary', summaryRoutes);
 
 app.get('/api/v1/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    revision: process.env.RENDER_GIT_COMMIT || undefined,
+  });
 });
 
 app.use(errorHandler);

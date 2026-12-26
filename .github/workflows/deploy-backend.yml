@@ -1,0 +1,56 @@
+name: Deploy backend to Render
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'render.yaml'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-backend-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Trigger Render and verify the deployed revision
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        shell: bash
+        run: |
+          if [[ -z "$RENDER_DEPLOY_HOOK_URL" ]]; then
+            echo "::warning::Configure the RENDER_DEPLOY_HOOK_URL repository secret to enable backend auto-deploy."
+            exit 0
+          fi
+          if [[ -z "$API_BASE_URL" ]]; then
+            echo "::error::Configure the API_BASE_URL repository variable."
+            exit 1
+          fi
+
+          curl --silent --fail --max-time 30 --get --data-urlencode "ref=$GITHUB_SHA" \
+            --output /dev/null "$RENDER_DEPLOY_HOOK_URL" || {
+            echo "::error::Render rejected the deploy hook request."
+            exit 1
+          }
+
+          for attempt in {1..32}; do
+            if curl --silent --fail --max-time 8 "${API_BASE_URL%/}/health" |
+              jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .revision == $sha' >/dev/null; then
+              echo "Render is serving commit $GITHUB_SHA."
+              exit 0
+            fi
+            sleep 20
+          done
+
+          echo "::error::Render did not report commit $GITHUB_SHA before the verification deadline."
+          exit 1
