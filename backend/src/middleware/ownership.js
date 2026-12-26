@@ -37,7 +37,7 @@ module.exports = domain => async (req, res, next) => {
       if(req.query.timeSlotId !== undefined) await check('timeSlot',req.query.timeSlotId);
     }
     if (domain === 'workout') {
-      if(parts[0] === 'sessions' && parts[1]) await check('workoutSession',parts[1]);
+      if(parts[0] === 'sessions' && parts[1] && parts[1] !== 'reorder') await check('workoutSession',parts[1]);
       if(parts[0] === 'exercises' && parts[1]) await check('exercise',parts[1]);
       if(parts[0] === 'log' && parts[1]) await check('workoutLog',parts[1]);
       if(body.sessionId !== undefined) await check('workoutSession',body.sessionId);

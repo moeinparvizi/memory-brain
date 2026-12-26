@@ -1,3 +1,4 @@
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { FinanceEntry, ExpenseItem, Allocation, Debt } from '../../shared/models
 @Component({
   selector: 'app-finance',
   standalone: true,
-  imports: [FormsModule, EmptyStateComponent, ConfirmDialogComponent],
+  imports: [IconComponent, FormsModule, EmptyStateComponent, ConfirmDialogComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -32,14 +33,14 @@ import { FinanceEntry, ExpenseItem, Allocation, Debt } from '../../shared/models
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div class="card animate-slide-up">
             <h3 class="text-lg font-semibold mb-2 flex items-center gap-2">
-              <span>💰</span> {{ i18n.t('درآمد') }}
+              <span><app-icon name="wallet"></app-icon></span> {{ i18n.t('درآمد') }}
             </h3>
             <p class="text-2xl font-bold text-green-400">{{ i18n.t('{p0} تومان', { p0: formatNumber(currentEntry()!.income) }) }}</p>
           </div>
 
           <div class="card animate-slide-up">
             <h3 class="text-lg font-semibold mb-2 flex items-center gap-2">
-              <span>📊</span> {{ i18n.t('تخصیص') }}
+              <span><app-icon name="chart"></app-icon></span> {{ i18n.t('تخصیص') }}
             </h3>
             @if (currentEntry()!.allocations) {
               <div class="space-y-2">
@@ -63,7 +64,7 @@ import { FinanceEntry, ExpenseItem, Allocation, Debt } from '../../shared/models
 
           <div class="card animate-slide-up">
             <h3 class="text-lg font-semibold mb-2 flex items-center gap-2">
-              <span>📈</span> {{ i18n.t('نمودار تخصیص') }}
+              <span><app-icon name="trend"></app-icon></span> {{ i18n.t('نمودار تخصیص') }}
             </h3>
             @if (allocationTotal() > 0) {
               <div class="flex h-4 rounded-full overflow-hidden">
@@ -104,7 +105,7 @@ import { FinanceEntry, ExpenseItem, Allocation, Debt } from '../../shared/models
           </div>
         }
       } @else {
-        <app-empty-state [message]="i18n.t('داده‌ای برای این ماه ثبت نشده')" icon="💰"></app-empty-state>
+        <app-empty-state [message]="i18n.t('داده‌ای برای این ماه ثبت نشده')" icon="wallet"></app-empty-state>
       }
 
       <div class="card">
@@ -140,8 +141,8 @@ import { FinanceEntry, ExpenseItem, Allocation, Debt } from '../../shared/models
                   </div>
                 </div>
                 <div class="flex gap-1 ms-4">
-                  <button (click)="editDebt(debt)" class="p-2 hover:bg-dark-hover rounded-lg">✏️</button>
-                  <button (click)="deleteDebt(debt.id)" class="p-2 hover:bg-dark-hover rounded-lg">🗑️</button>
+                  <button (click)="editDebt(debt)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                  <button (click)="deleteDebt(debt.id)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                 </div>
               </div>
             }
@@ -151,7 +152,7 @@ import { FinanceEntry, ExpenseItem, Allocation, Debt } from '../../shared/models
 
       @if (showEntryModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up">
             <h3 class="text-lg font-semibold mb-4">{{ i18n.t('ورودی مالی') }}</h3>
             <div class="space-y-4">
               <div>
@@ -185,7 +186,7 @@ import { FinanceEntry, ExpenseItem, Allocation, Debt } from '../../shared/models
 
       @if (showDebtModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up">
             <h3 class="text-lg font-semibold mb-4">{{ editingDebt() ? i18n.t('ویرایش بدهی') : i18n.t('بدهی جدید') }}</h3>
             <div class="space-y-4">
               <div>

@@ -1,3 +1,4 @@
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { ChecklistItem } from '../../shared/models/checklist.model';
 @Component({
   selector: 'app-checklist',
   standalone: true,
-  imports: [FormsModule, EmptyStateComponent, ConfirmDialogComponent],
+  imports: [IconComponent, FormsModule, EmptyStateComponent, ConfirmDialogComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -53,7 +54,7 @@ import { ChecklistItem } from '../../shared/models/checklist.model';
 
         @if (saveError()) { <p role="alert" class="text-red-400 text-sm mb-4">{{ i18n.t(saveError()) }}</p> }
         @if (filteredItems().length === 0) {
-          <app-empty-state [message]="i18n.t('آیتمی ثبت نشده')" icon="📋"></app-empty-state>
+          <app-empty-state [message]="i18n.t('آیتمی ثبت نشده')" icon="clipboard"></app-empty-state>
         } @else {
           <div class="space-y-2">
             @for (item of filteredItems(); track item.id) {
@@ -68,7 +69,7 @@ import { ChecklistItem } from '../../shared/models/checklist.model';
                 @if (item.category) {
                   <span class="badge bg-slate-600 text-slate-300">{{ item.category }}</span>
                 }
-                <button (click)="deleteItem(item.id)" class="p-1 hover:bg-dark-hover rounded">🗑️</button>
+                <button (click)="deleteItem(item.id)" class="p-1 hover:bg-dark-hover rounded" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
               </div>
             }
           </div>

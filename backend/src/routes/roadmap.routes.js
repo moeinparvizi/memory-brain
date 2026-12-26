@@ -23,6 +23,19 @@ router.get('/phases', async (req, res, next) => {
   }
 });
 
+router.get('/phases/:id', async (req, res, next) => {
+  try {
+    const phase = await prisma.phase.findFirst({
+      where: { id: Number(req.params.id), userId: req.userId },
+      include: { tasks: { orderBy: { order: 'asc' } } },
+    });
+    if (!phase) return res.sendStatus(404);
+    res.json({ ...phase, progress: phaseProgress(phase) });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post('/phases', async (req, res, next) => {
   try {
     const { title, duration, goal, status, progress, order } = req.body;
@@ -152,7 +165,7 @@ router.patch('/phases/:phaseId/tasks/:taskId/toggle', async (req, res, next) => 
     if (!task) return res.status(404).json({ error: 'Task not found' });
     const updated = await prisma.task.update({
       where: { id: parseInt(taskId) },
-      data: { done: !task.done },
+      data: { done: typeof req.body?.done === 'boolean' ? req.body.done : !task.done },
     });
     res.json(updated);
   } catch (err) {

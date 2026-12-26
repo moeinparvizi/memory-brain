@@ -1,3 +1,4 @@
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ import { Phase, Task } from '../../shared/models/roadmap.model';
 @Component({
   selector: 'app-roadmap',
   standalone: true,
-  imports: [FormsModule, CdkDropList, CdkDrag, ProgressBarComponent, ConfirmDialogComponent, EmptyStateComponent],
+  imports: [IconComponent, FormsModule, CdkDropList, CdkDrag, ProgressBarComponent, ConfirmDialogComponent, EmptyStateComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -22,7 +23,7 @@ import { Phase, Task } from '../../shared/models/roadmap.model';
       </div>
 
       @if (phases().length === 0) {
-        <app-empty-state [message]="i18n.t('هنوز فازی اضافه نشده')" icon="🗺️"></app-empty-state>
+        <app-empty-state [message]="i18n.t('هنوز فازی اضافه نشده')" icon="map"></app-empty-state>
       } @else {
         <div class="relative">
           <!-- Timeline vertical line -->
@@ -44,7 +45,7 @@ import { Phase, Task } from '../../shared/models/roadmap.model';
                 <div class="relative z-10 flex-shrink-0 mt-5">
                   <div [class]="getNodeClass(phase.status)" class="w-11 h-11 rounded-full flex items-center justify-center text-lg border-4 border-dark-bg shadow-lg transition-all duration-300">
                     @if (phase.status === 'completed') {
-                      ✓
+                      <app-icon name="check"></app-icon>
                     } @else if (phase.status === 'in-progress') {
                       <span class="animate-pulse">●</span>
                     } @else {
@@ -78,25 +79,25 @@ import { Phase, Task } from '../../shared/models/roadmap.model';
                       <!-- Stats pills -->
                       <div class="flex flex-wrap gap-2">
                         <span class="inline-flex items-center gap-1 text-xs bg-slate-700/50 px-2.5 py-1 rounded-full">
-                          <span class="text-slate-400">📅</span> {{ phase.duration }}
+                          <span class="text-slate-400"><app-icon name="calendar"></app-icon></span> {{ phase.duration }}
                         </span>
                         <span class="inline-flex items-center gap-1 text-xs bg-slate-700/50 px-2.5 py-1 rounded-full">
-                          <span class="text-slate-400">📋</span> {{ i18n.t('{p0} تسک', { p0: phase.tasks.length }) }}
+                          <span class="text-slate-400"><app-icon name="clipboard"></app-icon></span> {{ i18n.t('{p0} تسک', { p0: phase.tasks.length }) }}
                         </span>
                         <span class="inline-flex items-center gap-1 text-xs bg-green-500/10 text-green-400 px-2.5 py-1 rounded-full">
-                          <span>✓</span> {{ i18n.t('{p0} انجام شده', { p0: getCompletedTasks(phase.tasks) }) }}
+                          <span><app-icon name="check"></app-icon></span> {{ i18n.t('{p0} انجام شده', { p0: getCompletedTasks(phase.tasks) }) }}
                         </span>
                         @if (getCompletedTasks(phase.tasks) < phase.tasks.length && phase.tasks.length > 0) {
                           <span class="inline-flex items-center gap-1 text-xs bg-amber-500/10 text-amber-400 px-2.5 py-1 rounded-full">
-                            <span>⏳</span> {{ i18n.t('{p0} باقی‌مانده', { p0: phase.tasks.length - getCompletedTasks(phase.tasks) }) }}
+                            <span><app-icon name="clock"></app-icon></span> {{ i18n.t('{p0} باقی‌مانده', { p0: phase.tasks.length - getCompletedTasks(phase.tasks) }) }}
                           </span>
                         }
                       </div>
                     </div>
 
                     <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button (click)="editPhase(phase, $event)" class="p-2 hover:bg-dark-hover rounded-lg">✏️</button>
-                      <button (click)="deletePhase(phase.id, $event)" class="p-2 hover:bg-dark-hover rounded-lg">🗑️</button>
+                      <button (click)="editPhase(phase, $event)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                      <button (click)="deletePhase(phase.id, $event)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                     </div>
                   </div>
 
@@ -105,7 +106,7 @@ import { Phase, Task } from '../../shared/models/roadmap.model';
                     <div class="mt-4 pt-4 border-t border-dark-border">
                       <div class="flex items-center justify-between mb-3">
                         <h4 class="font-medium flex items-center gap-2">
-                          <span>📋</span> {{ i18n.t('تسک‌ها') }}
+                          <span><app-icon name="clipboard"></app-icon></span> {{ i18n.t('تسک‌ها') }}
                           <span class="text-xs text-slate-400">({{ i18n.number(getCompletedTasks(phase.tasks)) }}/{{ i18n.number(phase.tasks.length) }})</span>
                         </h4>
                         <button (click)="showTaskModal.set(true); selectedPhaseId.set(phase.id); $event.stopPropagation()" class="text-sm text-primary-400 hover:text-primary-300">
@@ -130,6 +131,8 @@ import { Phase, Task } from '../../shared/models/roadmap.model';
                                 <input
                                   type="checkbox"
                                   [checked]="task.done"
+                                  [attr.aria-label]="task.topic"
+                                  (click)="$event.stopPropagation()"
                                   (change)="toggleTask(phase.id, task.id, $any($event.target).checked); $event.stopPropagation()"
                                   class="task-checkbox"
                                 >
@@ -137,13 +140,13 @@ import { Phase, Task } from '../../shared/models/roadmap.model';
                               <div class="flex-1 min-w-0">
                                 <p [class]="task.done ? 'line-through text-slate-500' : ''" class="truncate">{{ task.topic }}</p>
                                 @if (task.output) {
-                                  <p class="text-xs text-slate-400 mt-0.5 truncate">📎 {{ task.output }}</p>
+                                  <p class="text-xs text-slate-400 mt-0.5 truncate"><app-icon name="attach"></app-icon> {{ task.output }}</p>
                                 }
                               </div>
                               <span class="text-xs text-slate-500 bg-slate-700/50 px-2 py-0.5 rounded flex-shrink-0">{{ i18n.t('ماه {p0}', { p0: task.month }) }}</span>
                               <div class="flex gap-0.5 opacity-0 group-hover/task:opacity-100 transition-opacity flex-shrink-0">
-                                <button (click)="editTask(phase.id, task); $event.stopPropagation()" class="p-1 hover:bg-dark-hover rounded">✏️</button>
-                                <button (click)="deleteTask(phase.id, task.id); $event.stopPropagation()" class="p-1 hover:bg-dark-hover rounded">🗑️</button>
+                                <button (click)="editTask(phase.id, task); $event.stopPropagation()" class="p-1 hover:bg-dark-hover rounded" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                                <button (click)="deleteTask(phase.id, task.id); $event.stopPropagation()" class="p-1 hover:bg-dark-hover rounded" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                               </div>
                             </div>
                           }
@@ -161,7 +164,7 @@ import { Phase, Task } from '../../shared/models/roadmap.model';
       <!-- Phase Modal -->
       @if (showPhaseModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in" (click)="closePhaseModal()">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up" (click)="$event.stopPropagation()">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up" (click)="$event.stopPropagation()">
             <h3 class="text-lg font-semibold mb-4">{{ editingPhase() ? i18n.t('ویرایش فاز') : i18n.t('فاز جدید') }}</h3>
             <div class="space-y-4">
               <div>
@@ -196,7 +199,7 @@ import { Phase, Task } from '../../shared/models/roadmap.model';
       <!-- Task Modal -->
       @if (showTaskModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in" (click)="closeTaskModal()">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up" (click)="$event.stopPropagation()">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up" (click)="$event.stopPropagation()">
             <h3 class="text-lg font-semibold mb-4">{{ editingTask() ? i18n.t('ویرایش تسک') : i18n.t('تسک جدید') }}</h3>
             <div class="space-y-4">
               <div>

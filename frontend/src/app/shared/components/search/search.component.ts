@@ -1,3 +1,4 @@
+import { IconComponent } from '../icon/icon.component';
 import { LocaleService } from '../../../core/services/locale.service';
 import { Component, inject, signal, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -7,13 +8,13 @@ import { ApiService } from '../../../core/services/api.service';
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [FormsModule],
+  imports: [IconComponent, FormsModule],
   template: `
     @if (isOpen()) {
       <div class="search-overlay" (click)="close()">
         <div class="search-modal" (click)="$event.stopPropagation()">
           <div class="search-input-row">
-            <span class="text-slate-400">🔍</span>
+            <span class="text-slate-400"><app-icon name="search"></app-icon></span>
             <input
               #searchInput
               type="text"
@@ -36,7 +37,7 @@ import { ApiService } from '../../../core/services/api.service';
                     (click)="navigateTo(result.route)"
                     class="search-result-item"
                   >
-                    <span class="text-lg">{{ result.icon }}</span>
+                    <span class="text-lg"><app-icon [name]="result.icon"></app-icon></span>
                     <div class="flex-1 min-w-0 text-start">
                       <p class="text-sm text-white truncate">{{ result.label }}</p>
                       @if (result.detail) {
@@ -69,15 +70,19 @@ import { ApiService } from '../../../core/services/api.service';
       align-items: flex-start;
       justify-content: center;
       padding-top: 10vh;
+      animation: fadeIn 170ms ease-out both;
     }
 
     .search-modal {
       width: 100%;
       max-width: 32rem;
+      animation: slideUp 300ms var(--motion-enter) both;
       margin: 0 1rem;
-      background: rgba(15, 23, 42, 0.98);
+      background: linear-gradient(145deg, var(--sheen), transparent), var(--overlay);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
       border: 1px solid rgba(139, 92, 246, 0.2);
-      border-radius: 16px;
+      border-radius: var(--glass-radius);
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
       overflow: hidden;
     }
@@ -110,7 +115,7 @@ import { ApiService } from '../../../core/services/api.service';
     }
 
     .search-result-item:hover {
-      background: rgba(139, 92, 246, 0.08);
+      background: var(--control);
     }
   `]
 })

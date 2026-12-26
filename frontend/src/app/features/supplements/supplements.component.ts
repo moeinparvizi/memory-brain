@@ -1,3 +1,5 @@
+import { IconPickerComponent } from '../../shared/components/icon/icon-picker.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +11,7 @@ import { TimeSlot, Supplement, SupplementLog } from '../../shared/models/supplem
 @Component({
   selector: 'app-supplements',
   standalone: true,
-  imports: [FormsModule, EmptyStateComponent, ConfirmDialogComponent],
+  imports: [IconComponent, IconPickerComponent, FormsModule, EmptyStateComponent, ConfirmDialogComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -34,22 +36,22 @@ import { TimeSlot, Supplement, SupplementLog } from '../../shared/models/supplem
       </div>
 
       @if (timeSlots().length === 0) {
-        <app-empty-state [message]="i18n.t('زمان‌بندی مکملی ثبت نشده')" icon="💊"></app-empty-state>
+        <app-empty-state [message]="i18n.t('زمان‌بندی مکملی ثبت نشده')" icon="pill"></app-empty-state>
       } @else {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           @for (slot of timeSlots(); track slot.id) {
             <div class="card animate-slide-up">
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
-                  <span class="text-2xl">{{ slot.emoji || '💊' }}</span>
+                  <span class="text-2xl"><app-icon [name]="slot.emoji" fallback="pill"></app-icon></span>
                   <div>
                     <h3 class="font-semibold">{{ slot.label }}</h3>
                     <p class="text-sm text-slate-400">{{ slot.time }}</p>
                   </div>
                 </div>
                 <div class="flex gap-1">
-                  <button (click)="editSlot(slot)" class="p-2 hover:bg-dark-hover rounded-lg">✏️</button>
-                  <button (click)="deleteSlot(slot.id)" class="p-2 hover:bg-dark-hover rounded-lg">🗑️</button>
+                  <button (click)="editSlot(slot)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                  <button (click)="deleteSlot(slot.id)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                 </div>
               </div>
 
@@ -71,8 +73,8 @@ import { TimeSlot, Supplement, SupplementLog } from '../../shared/models/supplem
                       </div>
                     </div>
                     <div class="flex gap-1">
-                      <button (click)="editSupplement(supplement)" class="p-1 hover:bg-dark-hover rounded">✏️</button>
-                      <button (click)="deleteSupplement(supplement.id)" class="p-1 hover:bg-dark-hover rounded">🗑️</button>
+                      <button (click)="editSupplement(supplement)" class="p-1 hover:bg-dark-hover rounded" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                      <button (click)="deleteSupplement(supplement.id)" class="p-1 hover:bg-dark-hover rounded" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                     </div>
                   </div>
                 }
@@ -87,7 +89,7 @@ import { TimeSlot, Supplement, SupplementLog } from '../../shared/models/supplem
 
       @if (showSlotModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up">
             <h3 class="text-lg font-semibold mb-4">{{ editingSlot() ? i18n.t('ویرایش زمان‌بندی') : i18n.t('زمان‌بندی جدید') }}</h3>
             <div class="space-y-4">
               <div>
@@ -99,8 +101,8 @@ import { TimeSlot, Supplement, SupplementLog } from '../../shared/models/supplem
                 <input [(ngModel)]="slotForm.time" class="input-field" [placeholder]="i18n.t('مثال: 8:00')">
               </div>
               <div>
-                <label class="label">{{ i18n.t('ایموجی') }}</label>
-                <input [(ngModel)]="slotForm.emoji" class="input-field" placeholder="☀️">
+                <label class="label">{{ i18n.t('آیکن') }}</label>
+                <app-icon-picker [value]="slotForm.emoji" (valueChange)="slotForm.emoji = $event" fallback="pill"></app-icon-picker>
               </div>
               <div class="flex gap-3 justify-end">
                 <button (click)="closeSlotModal()" class="btn-secondary">{{ i18n.t('لغو') }}</button>
@@ -113,7 +115,7 @@ import { TimeSlot, Supplement, SupplementLog } from '../../shared/models/supplem
 
       @if (showSupplementModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up">
             <h3 class="text-lg font-semibold mb-4">{{ editingSupplement() ? i18n.t('ویرایش مکمل') : i18n.t('مکمل جدید') }}</h3>
             <div class="space-y-4">
               <div>
@@ -289,31 +291,17 @@ export class SupplementsComponent implements OnInit {
     const slot = this.timeSlots().find(s => s.id === Number(this.supplementForm.timeSlotId));
     if (!slot) return;
 
-    if (this.editingSupplement()) {
-      const supplement = this.editingSupplement()!;
-      const updatedSupplement = { ...supplement, ...this.supplementForm };
-      const updatedSupplements = slot.supplements.map(s =>
-        s.id === supplement.id ? updatedSupplement : s
-      ) as Supplement[];
-      this.api.updateTimeSlot(slot.id, { supplements: updatedSupplements }).subscribe({
-        next: () => {
-          this.loadTimeSlots();
-          this.closeSupplementModal();
-        }
-      });
-    } else {
-      const newSupplement: Partial<Supplement> = {
-        ...this.supplementForm,
-        order: slot.supplements.length
-      };
-      const updatedSupplements = [...slot.supplements, newSupplement] as Supplement[];
-      this.api.updateTimeSlot(slot.id, { supplements: updatedSupplements }).subscribe({
-        next: () => {
-          this.loadTimeSlots();
-          this.closeSupplementModal();
-        }
-      });
-    }
+    const supplement = this.editingSupplement();
+    const data = { ...this.supplementForm, timeSlotId: slot.id };
+    const save = supplement
+      ? this.api.updateSupplement(supplement.id, data)
+      : this.api.createSupplement(data);
+    save.subscribe({
+      next: () => {
+        this.loadTimeSlots();
+        this.closeSupplementModal();
+      },
+    });
   }
 
   closeSupplementModal() {

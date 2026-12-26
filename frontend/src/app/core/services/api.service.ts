@@ -5,8 +5,8 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Phase, Task } from '../../shared/models/roadmap.model';
 import { ScheduleBlock } from '../../shared/models/schedule.model';
-import { WorkoutSession, WorkoutLog } from '../../shared/models/workout.model';
-import { TimeSlot, SupplementLog } from '../../shared/models/supplement.model';
+import { WorkoutSession, WorkoutLog, Exercise } from '../../shared/models/workout.model';
+import { TimeSlot, SupplementLog, Supplement } from '../../shared/models/supplement.model';
 import { Habit, HabitLog } from '../../shared/models/habit.model';
 import { FinanceEntry, Debt } from '../../shared/models/finance.model';
 import { Resource } from '../../shared/models/resource.model';
@@ -94,6 +94,10 @@ export class ApiService {
   }
 
   // Workout
+  reorderWorkoutSessions(orderedIds: number[]): Observable<void> {
+    return this.http.patch<void>(`${this.baseUrl}/workout/sessions/reorder`, { orderedIds });
+  }
+
   getWorkoutSessions(): Observable<WorkoutSession[]> {
     return this.http.get<WorkoutSession[]>(`${this.baseUrl}/workout/sessions`);
   }
@@ -108,6 +112,18 @@ export class ApiService {
 
   deleteWorkoutSession(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/workout/sessions/${id}`);
+  }
+
+  createExercise(sessionId: number, exercise: Partial<Exercise>): Observable<Exercise> {
+    return this.http.post<Exercise>(`${this.baseUrl}/workout/sessions/${sessionId}/exercises`, exercise);
+  }
+
+  updateExercise(id: number, exercise: Partial<Exercise>): Observable<Exercise> {
+    return this.http.put<Exercise>(`${this.baseUrl}/workout/exercises/${id}`, exercise);
+  }
+
+  deleteExercise(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/workout/exercises/${id}`);
   }
 
   getWorkoutLogs(): Observable<WorkoutLog[]> {
@@ -137,6 +153,14 @@ export class ApiService {
 
   deleteTimeSlot(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/supplements/timeslots/${id}`);
+  }
+
+  createSupplement(supplement: Partial<Supplement>): Observable<Supplement> {
+    return this.http.post<Supplement>(`${this.baseUrl}/supplements`, supplement);
+  }
+
+  updateSupplement(id: number, supplement: Partial<Supplement>): Observable<Supplement> {
+    return this.http.put<Supplement>(`${this.baseUrl}/supplements/${id}`, supplement);
   }
 
   deleteSupplement(id: number): Observable<void> {
@@ -186,8 +210,8 @@ export class ApiService {
     return this.http.get<FinanceEntry[]>(`${this.baseUrl}/finance`);
   }
 
-  getFinanceEntry(month: string): Observable<FinanceEntry> {
-    return this.http.get<FinanceEntry>(`${this.baseUrl}/finance/${month}`);
+  getFinanceEntry(month: string): Observable<FinanceEntry | null> {
+    return this.http.get<FinanceEntry | null>(`${this.baseUrl}/finance`, { params: { month } });
   }
 
   createFinanceEntry(entry: Partial<FinanceEntry>): Observable<FinanceEntry> {
@@ -258,6 +282,10 @@ export class ApiService {
 
   updateSettings(settings: Record<string, any>): Observable<Record<string, any>> {
     return this.http.put<Record<string, any>>(`${this.baseUrl}/settings`, settings);
+  }
+
+  clearData(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/data`);
   }
 
   exportData(): Observable<any> {

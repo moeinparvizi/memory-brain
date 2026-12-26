@@ -81,6 +81,7 @@ model WorkoutSession {
   endTime     String
   type        String
   duration    String
+  order       Int      @default(0)
   exercises   Exercise[]
   logs        WorkoutLog[]
   createdAt   DateTime @default(now())

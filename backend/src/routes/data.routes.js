@@ -1,6 +1,7 @@
 const express = require('express');
 const prisma = require('../config/db');
 const auth = require('../middleware/auth');
+const { isDemoUser } = require('../services/demo-account');
 const router = express.Router();
 router.use(auth);
 
@@ -14,7 +15,7 @@ const collections = [
   ['timeSlots', 'timeSlot', 'label time emoji order', 'userId'],
   ['supplements', 'supplement', 'name dose notes category order', 'timeSlotId', 'timeSlots', 'supplements'],
   ['supplementLogs', 'supplementLog', 'date taken takenAt', 'supplementId', 'supplements'],
-  ['workoutSessions', 'workoutSession', 'day startTime endTime type duration', 'userId'],
+  ['workoutSessions', 'workoutSession', 'day startTime endTime type duration order', 'userId'],
   ['workoutExercises', 'exercise', 'name sets reps weight order', 'sessionId', 'workoutSessions', 'exercises'],
   ['workoutLogs', 'workoutLog', 'date completed notes', 'sessionId', 'workoutSessions'],
   ['financeEntries', 'financeEntry', 'month income expenses allocations notes', 'userId'],
@@ -73,6 +74,20 @@ router.post('/import', async (req, res, next) => {
     res.json({message:'Import successful'});
   } catch(error) {
     if(error.status === 400) return res.status(400).json({error:error.message});
+    next(error);
+  }
+});
+router.delete('/', async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.userId } });
+    if (!user) return res.sendStatus(404);
+    if (isDemoUser(user)) return res.status(403).json({ error: 'Shared demo data cannot be cleared' });
+
+    const userId = req.userId;
+    const roots = collections.filter(([, , , owner]) => owner === 'userId');
+    await prisma.$transaction(roots.map(([, model]) => prisma[model].deleteMany({ where: { userId } })));
+    res.sendStatus(204);
+  } catch (error) {
     next(error);
   }
 });

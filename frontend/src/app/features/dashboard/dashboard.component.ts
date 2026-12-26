@@ -1,3 +1,4 @@
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { Subscription } from 'rxjs';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
@@ -14,14 +15,14 @@ import { WorkoutLog } from '../../shared/models/workout.model';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [EmptyStateComponent, HeatmapComponent],
+  imports: [IconComponent, EmptyStateComponent, HeatmapComponent],
   template: `
     <div class="space-y-6">
       <!-- Stats Cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="card animate-slide-up">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-primary-500/15 flex items-center justify-center text-2xl">🗺️</div>
+            <div class="w-12 h-12 rounded-xl bg-primary-500/15 flex items-center justify-center text-2xl"><app-icon name="map"></app-icon></div>
             <div>
               <p class="text-slate-400 text-xs">{{ i18n.t('نقشه راه') }}</p>
               <p class="text-xl font-bold text-primary-400">{{ currentPhase()?.title || i18n.t('ندارد') }}</p>
@@ -31,7 +32,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
 
         <div class="card animate-slide-up" style="animation-delay:0.1s">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-green-500/15 flex items-center justify-center text-2xl">✅</div>
+            <div class="w-12 h-12 rounded-xl bg-green-500/15 flex items-center justify-center text-2xl"><app-icon name="habit"></app-icon></div>
             <div>
               <p class="text-slate-400 text-xs">{{ i18n.t('عادت‌ها') }}</p>
               <p class="text-xl font-bold text-green-400">{{ i18n.number(completedHabits()) }}/{{ i18n.number(totalHabits()) }}</p>
@@ -41,7 +42,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
 
         <div class="card animate-slide-up" style="animation-delay:0.2s">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-blue-500/15 flex items-center justify-center text-2xl">💊</div>
+            <div class="w-12 h-12 rounded-xl bg-blue-500/15 flex items-center justify-center text-2xl"><app-icon name="pill"></app-icon></div>
             <div>
               <p class="text-slate-400 text-xs">{{ i18n.t('مکمل‌ها') }}</p>
               <p class="text-xl font-bold text-blue-400">{{ i18n.number(takenSupplements()) }}/{{ i18n.number(totalSupplements()) }}</p>
@@ -51,7 +52,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
 
         <div class="card animate-slide-up" style="animation-delay:0.3s">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center text-2xl">🏋️</div>
+            <div class="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center text-2xl"><app-icon name="workout"></app-icon></div>
             <div>
               <p class="text-slate-400 text-xs">{{ i18n.t('تمرین این هفته') }}</p>
               <p class="text-xl font-bold text-amber-400">{{ i18n.number(weekWorkouts()) }}/{{ i18n.number(weeklyWorkoutGoal()) }}</p>
@@ -122,7 +123,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
                 <div class="flex-1 h-6 bg-slate-800 rounded-lg overflow-hidden">
                   @if (day.logged) {
                     <div class="h-full bg-gradient-to-l from-green-500 to-green-400 rounded-lg flex items-center justify-center">
-                      <span class="text-[10px] text-white font-medium">{{ i18n.t('✓ انجام شده') }}</span>
+                      <span class="text-[10px] text-white font-medium"><app-icon name="check"></app-icon> {{ i18n.t('انجام شده') }}</span>
                     </div>
                   } @else {
                     <div class="h-full flex items-center justify-center">
@@ -140,7 +141,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="card animate-slide-up">
           <h3 class="text-sm font-semibold mb-4 text-slate-300 flex items-center gap-2">
-            <span>⏰</span> {{ i18n.t('الان چه کار کنم؟') }}
+            <span><app-icon name="clock"></app-icon></span> {{ i18n.t('الان چه کار کنم؟') }}
           </h3>
           @if (currentActivity()) {
             <div class="bg-primary-500/10 border border-primary-500/20 rounded-xl p-4">
@@ -156,7 +157,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
 
         <div class="card animate-slide-up" style="animation-delay:0.1s">
           <h3 class="text-sm font-semibold mb-4 text-slate-300 flex items-center gap-2">
-            <span>⚠️</span> {{ i18n.t('هشدار امروز') }}
+            <span><app-icon name="warning"></app-icon></span> {{ i18n.t('هشدار امروز') }}
           </h3>
           <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
             <p class="text-amber-300 text-sm">{{ i18n.t(todayWarning) }}</p>
@@ -168,7 +169,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="card animate-slide-up">
           <h3 class="text-sm font-semibold mb-4 text-slate-300 flex items-center gap-2">
-            <span>✅</span> {{ i18n.t('عادت‌های امروز') }}
+            <span><app-icon name="habit"></app-icon></span> {{ i18n.t('عادت‌های امروز') }}
           </h3>
           @if (habits().length > 0) {
             <div class="space-y-2">
@@ -181,26 +182,26 @@ import { WorkoutLog } from '../../shared/models/workout.model';
                     (change)="toggleHabit(habit.id, $any($event.target).checked)"
                     class="w-4 h-4 rounded border-dark-border text-green-500 focus:ring-green-500"
                   >
-                  <span class="text-lg">{{ habit.emoji || '✅' }}</span>
+                  <span class="text-lg"><app-icon [name]="habit.emoji" fallback="habit"></app-icon></span>
                   <span class="font-medium text-sm" [class]="isHabitDone(habit.id) ? 'text-green-400' : ''">{{ habit.name }}</span>
                 </label>
               }
             </div>
           } @else {
-            <app-empty-state [message]="i18n.t('عادتی ثبت نشده')" icon="✅"></app-empty-state>
+            <app-empty-state [message]="i18n.t('عادتی ثبت نشده')" icon="habit"></app-empty-state>
           }
         </div>
 
         <div class="card animate-slide-up" style="animation-delay:0.1s">
           <h3 class="text-sm font-semibold mb-4 text-slate-300 flex items-center gap-2">
-            <span>💊</span> {{ i18n.t('مکمل‌های امروز') }}
+            <span><app-icon name="pill"></app-icon></span> {{ i18n.t('مکمل‌های امروز') }}
           </h3>
           @if (supplementSlots().length > 0) {
             <div class="space-y-3">
               @for (slot of supplementSlots(); track slot.id) {
                 <div class="bg-slate-800/50 rounded-xl p-3">
                   <div class="flex items-center gap-2 mb-2">
-                    <span>{{ slot.emoji || '💊' }}</span>
+                    <span><app-icon [name]="slot.emoji" fallback="pill"></app-icon></span>
                     <span class="font-medium text-sm">{{ slot.label }}</span>
                     <span class="text-[10px] text-slate-500">{{ slot.time }}</span>
                   </div>
@@ -222,7 +223,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
               }
             </div>
           } @else {
-            <app-empty-state [message]="i18n.t('مکملی ثبت نشده')" icon="💊"></app-empty-state>
+            <app-empty-state [message]="i18n.t('مکملی ثبت نشده')" icon="pill"></app-empty-state>
           }
         </div>
       </div>
@@ -231,7 +232,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
       <div class="card animate-slide-up">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl bg-indigo-500/15 flex items-center justify-center text-2xl">🔔</div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-500/15 flex items-center justify-center text-2xl"><app-icon name="bell"></app-icon></div>
             <div>
               <p class="text-sm font-semibold text-slate-300">{{ i18n.t('یادآوری‌ها') }}</p>
               <p class="text-xs text-slate-500">{{ i18n.t('اعلان‌های مرورگر برای یادآوری برنامه‌ها') }}</p>
@@ -250,7 +251,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
       <!-- Heatmap -->
       <div class="card animate-slide-up">
         <h3 class="text-sm font-semibold mb-4 text-slate-300 flex items-center gap-2">
-          <span>🗓️</span> {{ i18n.t('نقشه حرارتی عادت‌ها (۳۶۵ روز اخیر)') }}
+          <span><app-icon name="calendar"></app-icon></span> {{ i18n.t('نقشه حرارتی عادت‌ها (۳۶۵ روز اخیر)') }}
         </h3>
         <app-heatmap title="" [data]="heatmapData()"></app-heatmap>
       </div>
@@ -259,7 +260,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
       @if (summary()) {
         <div class="card animate-slide-up">
           <h3 class="text-sm font-semibold mb-4 text-slate-300 flex items-center gap-2">
-            <span>🤖</span> {{ i18n.t('خلاصه هوشمند امروز') }}
+            <span><app-icon name="sparkle"></app-icon></span> {{ i18n.t('خلاصه هوشمند امروز') }}
           </h3>
           <div class="mb-3 p-3 rounded-xl" [class]="summary().overall.score >= 50 ? 'bg-green-500/10 border border-green-500/20' : 'bg-amber-500/10 border border-amber-500/20'">
             <p class="text-sm font-medium" [class]="summary().overall.score >= 50 ? 'text-green-400' : 'text-amber-400'">{{ summary().overall.mood }}</p>
@@ -267,7 +268,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             @for (section of summary().sections; track $index) {
               <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-800/30">
-                <span class="text-lg">{{ section.icon }}</span>
+                <span class="text-lg"><app-icon [name]="section.icon"></app-icon></span>
                 <div>
                   <p class="text-xs font-medium text-slate-300">{{ section.title }}</p>
                   <p class="text-xs text-slate-500">{{ section.text }}</p>
@@ -282,7 +283,7 @@ import { WorkoutLog } from '../../shared/models/workout.model';
       @if (weeklyReport()) {
         <div class="card animate-slide-up">
           <h3 class="text-sm font-semibold mb-4 text-slate-300 flex items-center gap-2">
-            <span>📊</span> {{ i18n.t('گزارش هفتگی ({p0} تا {p1})', { p0: weeklyReport().weekStart, p1: weeklyReport().weekEnd }) }}
+            <span><app-icon name="chart"></app-icon></span> {{ i18n.t('گزارش هفتگی ({p0} تا {p1})', { p0: weeklyReport().weekStart, p1: weeklyReport().weekEnd }) }}
           </h3>
           <p class="text-xs text-slate-400 mb-4">{{ weeklyReport().summary }}</p>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
@@ -406,7 +407,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           const delay = blockTime.getTime() - now.getTime();
           if (delay > 0 && delay < 12 * 60 * 60 * 1000) {
             this.notif.scheduleReminder(
-              this.i18n.t('⏰ یادآوری برنامه'),
+              this.i18n.t('یادآوری برنامه'),
               this.i18n.t('{activity} - {start} تا {end}', { activity: block.activity, start: block.startTime, end: block.endTime }),
               delay,
               `schedule-${block.id}`
@@ -425,7 +426,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           const delay = reminderTime.getTime() - now.getTime();
           if (delay > 0 && delay < 12 * 60 * 60 * 1000) {
             this.notif.scheduleReminder(
-              this.i18n.t('✅ یادآوری عادت‌ها'),
+              this.i18n.t('یادآوری عادت‌ها'),
               this.i18n.t('{count} عادت فعال دارید. وضعیت امروز را بررسی کنید.', { count: active.length }),
               delay,
               'habits-daily'

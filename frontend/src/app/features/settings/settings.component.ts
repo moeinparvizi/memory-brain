@@ -1,19 +1,30 @@
+import { ThemeService } from '../../core/services/theme.service';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LanguageSwitcherComponent } from '../../shared/components/language-switcher.component';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ApiService } from '../../core/services/api.service';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [LanguageSwitcherComponent],
+  imports: [IconComponent, LanguageSwitcherComponent, ConfirmDialogComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center gap-3">
-        <span class="text-3xl">⚙️</span>
+        <span class="text-3xl"><app-icon name="settings"></app-icon></span>
         <h2 class="text-2xl font-bold text-primary-400">{{ i18n.t('تنظیمات') }}</h2>
       </div>
+
+      <section class="card mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h3 class="font-semibold">{{ i18n.t('ظاهر برنامه') }}</h3>
+        <button type="button" class="btn-secondary" (click)="theme.toggleTheme()">
+          <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'"></app-icon>
+          {{ i18n.t(theme.theme() === 'dark' ? 'نمای روشن' : 'نمای تیره') }}
+        </button>
+      </section>
 
       <div class="card space-y-3">
         <app-language-switcher></app-language-switcher>
@@ -23,14 +34,14 @@ import { ApiService } from '../../core/services/api.service';
       <!-- Export -->
       <div class="card">
         <h3 class="text-sm font-semibold mb-4 text-slate-300 flex items-center gap-2">
-          <span>📤</span> {{ i18n.t('خروجی JSON') }}
+          <span><app-icon name="upload"></app-icon></span> {{ i18n.t('خروجی JSON') }}
         </h3>
         <p class="text-xs text-slate-500 mb-4">{{ i18n.t('تمام اطلاعات شما در یک فایل JSON ذخیره می‌شود') }}</p>
         <button (click)="exportData()" [disabled]="exporting()" class="btn-primary">
           @if (exporting()) {
-            <span class="animate-spin">⏳</span> {{ i18n.t('در حال خروجی...') }}
+            <span class="animate-spin"><app-icon name="clock"></app-icon></span> {{ i18n.t('در حال خروجی...') }}
           } @else {
-            {{ i18n.t('📥 دانلود فایل پشتیبان') }}
+            <app-icon name="download"></app-icon> {{ i18n.t('دانلود فایل پشتیبان') }}
           }
         </button>
       </div>
@@ -38,15 +49,15 @@ import { ApiService } from '../../core/services/api.service';
       <!-- Import -->
       <div class="card">
         <h3 class="text-sm font-semibold mb-4 text-slate-300 flex items-center gap-2">
-          <span>📥</span> {{ i18n.t('ورودی JSON') }}
+          <span><app-icon name="download"></app-icon></span> {{ i18n.t('ورودی JSON') }}
         </h3>
         <p class="text-xs text-slate-500 mb-4">{{ i18n.t('اطلاعات از فایل JSON قبلی بازیابی می‌شود') }}</p>
         <div class="flex items-center gap-4">
           <label class="btn-secondary cursor-pointer">
             @if (importing()) {
-              <span class="animate-spin">⏳</span> {{ i18n.t('در حال ورودی...') }}
+              <span class="animate-spin"><app-icon name="clock"></app-icon></span> {{ i18n.t('در حال ورودی...') }}
             } @else {
-              {{ i18n.t('📂 انتخاب فایل') }}
+              <app-icon name="folder"></app-icon> {{ i18n.t('انتخاب فایل') }}
             }
             <input type="file" accept=".json" (change)="onFileSelect($event)" class="hidden" [disabled]="importing()">
           </label>
@@ -59,13 +70,27 @@ import { ApiService } from '../../core/services/api.service';
       <!-- Danger Zone -->
       <div class="card border-red-500/20">
         <h3 class="text-sm font-semibold mb-4 text-red-400 flex items-center gap-2">
-          <span>⚠️</span> {{ i18n.t('منطقه خطر') }}
+          <span><app-icon name="warning"></app-icon></span> {{ i18n.t('منطقه خطر') }}
         </h3>
         <p class="text-xs text-slate-500 mb-4">{{ i18n.t('حذف تمام اطلاعات (غیرقابل بازیابی)') }}</p>
-        <button (click)="confirmDelete()" class="px-4 py-2 bg-red-500/15 text-red-400 rounded-xl text-sm hover:bg-red-500/25 transition-colors">
-          {{ i18n.t('🗑️ حذف همه اطلاعات') }}
+        <button type="button" (click)="showDeletePrompt.set(true)"
+          [disabled]="auth.user()?.isDemo || deleting()" class="btn-danger">
+          <app-icon name="trash"></app-icon> {{ i18n.t('حذف همه اطلاعات') }}
         </button>
+        @if (auth.user()?.isDemo) {
+          <p class="text-sm text-slate-400 mt-2">{{ i18n.t('حذف همهٔ داده‌ها در حساب دمو در دسترس نیست.') }}</p>
+        }
+        @if (deleteMessage()) {
+          <p role="status" class="text-sm mt-2">{{ i18n.t(deleteMessage()) }}</p>
+        }
       </div>
+      @if (showDeletePrompt()) {
+        <app-confirm-dialog
+          message="آیا مطمئن هستید؟ تمام اطلاعات شما حذف خواهد شد."
+          confirmText="حذف همه اطلاعات"
+          (cancelled)="showDeletePrompt.set(false)"
+          (confirmed)="clearData()"></app-confirm-dialog>
+      }
     </div>
   `,
   styles: [`
@@ -74,8 +99,12 @@ import { ApiService } from '../../core/services/api.service';
 })
 export class SettingsComponent {
   i18n = inject(LocaleService);
+  readonly theme = inject(ThemeService);
   private api = inject(ApiService);
-  private router = inject(Router);
+  readonly auth = inject(AuthService);
+  readonly showDeletePrompt = signal(false);
+  readonly deleting = signal(false);
+  readonly deleteMessage = signal('');
 
   exporting = signal(false);
   importing = signal(false);
@@ -133,10 +162,19 @@ export class SettingsComponent {
     input.value = '';
   }
 
-  confirmDelete() {
-    if (confirm(this.i18n.t('آیا مطمئن هستید؟ تمام اطلاعات شما حذف خواهد شد.'))) {
-      // For now just redirect to logout
-      this.router.navigate(['/login']);
-    }
+  clearData() {
+    this.showDeletePrompt.set(false);
+    this.deleteMessage.set('');
+    this.deleting.set(true);
+    this.api.clearData().subscribe({
+      next: () => {
+        this.deleting.set(false);
+        this.deleteMessage.set('داده‌های حساب حذف شدند.');
+      },
+      error: () => {
+        this.deleting.set(false);
+        this.deleteMessage.set('حذف داده‌ها انجام نشد.');
+      },
+    });
   }
 }

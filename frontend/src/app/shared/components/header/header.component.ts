@@ -1,5 +1,6 @@
+import { IconComponent } from '../icon/icon.component';
 import { LocaleService } from '../../../core/services/locale.service';
-import { Component, Output, EventEmitter, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { PersianDatePipe } from '../../pipes/persian-date.pipe';
@@ -7,32 +8,24 @@ import { PersianDatePipe } from '../../pipes/persian-date.pipe';
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [PersianDatePipe],
+  imports: [IconComponent, PersianDatePipe],
   template: `
-    <header class="header-glass px-4 lg:px-6 py-4">
+    <header class="header-glass px-3 sm:px-5 py-2.5">
       <div class="flex items-center justify-between">
-        <div class="flex items-center gap-4">
-          <button
-            (click)="toggleSidebar.emit()"
-            [attr.aria-label]="i18n.t('باز کردن منو')"
-            class="lg:hidden p-2 rounded-xl hover:bg-galaxy-hover text-slate-300 transition-colors"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-            </svg>
-          </button>
+        <div class="flex items-center gap-2 sm:gap-4">
           <div>
             <h2 class="text-lg font-semibold text-white">{{ i18n.t(pageTitle) }}</h2>
             <p class="text-sm text-slate-400">{{ currentDate | persianDate }}</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 sm:gap-4">
           <button
             (click)="openSearch()"
-            class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/50 border border-slate-700/50 text-slate-400 hover:border-primary-500/30 hover:text-slate-300 transition-all text-sm"
+            [attr.aria-label]="i18n.t('جستجو...')"
+            class="btn-secondary"
           >
-            <span>🔍</span>
+            <span><app-icon name="search"></app-icon></span>
             <span class="hidden md:inline">{{ i18n.t('جستجو...') }}</span>
             <kbd class="hidden md:inline text-[10px] bg-slate-700/50 px-1.5 py-0.5 rounded">⌘K</kbd>
           </button>
@@ -49,24 +42,29 @@ import { PersianDatePipe } from '../../pipes/persian-date.pipe';
   styles: [`
     :host {
       display: block;
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 20;
+      padding: 12px 16px 0;
     }
 
     .header-glass {
-      background: rgba(10, 10, 26, 0.6);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(139, 92, 246, 0.08);
+      background: var(--glass-reflections), var(--clear-glass);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--edge);
+      border-top-color: var(--edge-lit);
+      border-radius: 26px;
+      box-shadow: var(--glass-rim), 0 7px 25px var(--shadow);
     }
 
     .activity-badge {
-      display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 16px;
-      background: rgba(139, 92, 246, 0.1);
-      border: 1px solid rgba(139, 92, 246, 0.2);
-      border-radius: 12px;
-      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      background: var(--control);
+      border: 1px solid var(--edge);
+      border-radius: 999px;
     }
 
     .activity-dot {
@@ -85,7 +83,6 @@ import { PersianDatePipe } from '../../pipes/persian-date.pipe';
 })
 export class HeaderComponent implements OnInit {
   i18n = inject(LocaleService);
-  @Output() toggleSidebar = new EventEmitter<void>();
 
   private router = inject(Router);
 

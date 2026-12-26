@@ -1,3 +1,4 @@
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { ScheduleBlock } from '../../shared/models/schedule.model';
 @Component({
   selector: 'app-schedule',
   standalone: true,
-  imports: [FormsModule, EmptyStateComponent, ConfirmDialogComponent],
+  imports: [IconComponent, FormsModule, EmptyStateComponent, ConfirmDialogComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -36,7 +37,7 @@ import { ScheduleBlock } from '../../shared/models/schedule.model';
       </div>
 
       @if (filteredBlocks().length === 0) {
-        <app-empty-state [message]="i18n.t('برنامه‌ای ثبت نشده')" icon="📅"></app-empty-state>
+        <app-empty-state [message]="i18n.t('برنامه‌ای ثبت نشده')" icon="calendar"></app-empty-state>
       } @else {
         <!-- Timeline -->
         <div class="card" style="padding: 0; overflow: hidden;">
@@ -69,8 +70,8 @@ import { ScheduleBlock } from '../../shared/models/schedule.model';
                       <span class="event-time">{{ block.startTime }} - {{ block.endTime }}</span>
                     </div>
                     <div class="event-btns">
-                      <button (click)="editBlock(block)" class="e-btn">✏️</button>
-                      <button (click)="deleteBlock(block.id)" class="e-btn">🗑️</button>
+                      <button (click)="editBlock(block)" class="e-btn" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                      <button (click)="deleteBlock(block.id)" class="e-btn" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                     </div>
                   </div>
                 }
@@ -90,7 +91,7 @@ import { ScheduleBlock } from '../../shared/models/schedule.model';
       <!-- Modal -->
       @if (showModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4">
             <h3 class="text-lg font-semibold mb-4">{{ editingBlock() ? i18n.t('ویرایش بلوک') : i18n.t('بلوک جدید') }}</h3>
             <div class="space-y-4">
               <div>

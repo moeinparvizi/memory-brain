@@ -1,3 +1,4 @@
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,7 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
 @Component({
   selector: 'app-workout',
   standalone: true,
-  imports: [FormsModule, DragDropModule, EmptyStateComponent, ConfirmDialogComponent],
+  imports: [IconComponent, FormsModule, DragDropModule, EmptyStateComponent, ConfirmDialogComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -32,7 +33,7 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
       <!-- Weekly Overview Chart -->
       <div class="card">
         <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
-          <span>📊</span> {{ i18n.t('نمودار هفتگی') }}
+          <span><app-icon name="chart"></app-icon></span> {{ i18n.t('نمودار هفتگی') }}
         </h3>
         <div class="grid grid-cols-7 gap-2">
           @for (day of weekDays; track day.date) {
@@ -67,13 +68,13 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
       @if (recentLogs().length > 0) {
         <div class="card">
           <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
-            <span>📝</span> {{ i18n.t('آخرین ثبت‌ها') }}
+            <span><app-icon name="note"></app-icon></span> {{ i18n.t('آخرین ثبت‌ها') }}
           </h3>
           <div class="space-y-2">
             @for (log of recentLogs(); track log.id) {
               <div class="flex items-center justify-between p-3 bg-slate-800 rounded-lg">
                 <div class="flex items-center gap-3">
-                  <span class="w-8 h-8 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center text-sm">✓</span>
+                  <span class="w-8 h-8 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center text-sm"><app-icon name="check"></app-icon></span>
                   <div>
                     <p class="font-medium">{{ getSessionName(log.sessionId) }}</p>
                     <p class="text-xs text-slate-400">{{ formatDateShort(log.date) }}</p>
@@ -88,15 +89,15 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
 
       <!-- Sessions with daily log grid -->
       @if (sessions().length === 0) {
-        <app-empty-state [message]="i18n.t('جلسه ورزشی ثبت نشده')" icon="🏋️"></app-empty-state>
+        <app-empty-state [message]="i18n.t('جلسه ورزشی ثبت نشده')" icon="workout"></app-empty-state>
       } @else {
         <!-- Daily Log Table -->
         <div class="card overflow-x-auto">
           <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
-            <span>🗓️</span> {{ i18n.t('ثبت روزانه') }}
+            <span><app-icon name="calendar"></app-icon></span> {{ i18n.t('ثبت روزانه') }}
           </h3>
           <div class="flex items-center gap-2 mb-4 text-sm text-slate-400">
-            <span>🔄</span>
+            <span><app-icon name="refresh"></app-icon></span>
             <span>{{ i18n.t('ردیف‌ها را بکشید و رها کنید تا ترتیب تغییر کند') }}</span>
           </div>
           <table class="w-full">
@@ -114,7 +115,7 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
               @for (session of sessions(); track session.id) {
                 <tr cdkDrag class="border-b border-dark-border hover:bg-dark-hover transition-colors">
                   <td class="w-10 text-center text-slate-500">
-                    <span class="drag-handle">⠿</span>
+                    <span class="drag-handle"><app-icon name="grip"></app-icon></span>
                   </td>
                   <td class="py-3 px-4">
                     <div>
@@ -131,7 +132,7 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
                           ? 'bg-green-500 text-white scale-110'
                           : 'bg-slate-700 hover:bg-slate-600 hover:scale-105'"
                       >
-                        {{ isLogged(session.id, day.date) ? '✓' : '' }}
+                        @if (isLogged(session.id, day.date)) { <app-icon name="check"></app-icon> }
                       </button>
                     </td>
                   }
@@ -155,8 +156,8 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
                   <span class="badge badge-info mt-2">{{ session.type }}</span>
                 </div>
                 <div class="flex gap-1">
-                  <button (click)="editSession(session)" class="p-2 hover:bg-dark-hover rounded-lg">✏️</button>
-                  <button (click)="deleteSession(session.id)" class="p-2 hover:bg-dark-hover rounded-lg">🗑️</button>
+                  <button (click)="editSession(session)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                  <button (click)="deleteSession(session.id)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                 </div>
               </div>
 
@@ -178,8 +179,8 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
                       </div>
                     </div>
                     <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button (click)="editExercise(session.id, exercise)" class="p-1 hover:bg-slate-600 rounded text-xs">✏️</button>
-                      <button (click)="deleteExercise(session.id, exercise.id)" class="p-1 hover:bg-red-500/20 text-red-400 rounded text-xs">🗑️</button>
+                      <button (click)="editExercise(session.id, exercise)" class="p-1 hover:bg-slate-600 rounded text-xs" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                      <button (click)="deleteExercise(exercise.id)" class="p-1 hover:bg-red-500/20 text-red-400 rounded text-xs" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                     </div>
                   </div>
                 }
@@ -199,7 +200,7 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
       <!-- Session Modal -->
       @if (showSessionModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in" (click)="closeSessionModal()">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up" (click)="$event.stopPropagation()">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up" (click)="$event.stopPropagation()">
             <h3 class="text-lg font-semibold mb-4">{{ editingSession() ? i18n.t('ویرایش جلسه') : i18n.t('جلسه جدید') }}</h3>
             <div class="space-y-4">
               <div>
@@ -236,7 +237,7 @@ import { WorkoutSession, Exercise, WorkoutLog } from '../../shared/models/workou
       <!-- Exercise Modal -->
       @if (showExerciseModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in" (click)="closeExerciseModal()">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up" (click)="$event.stopPropagation()">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up" (click)="$event.stopPropagation()">
             <h3 class="text-lg font-semibold mb-4">{{ editingExercise() ? i18n.t('ویرایش تمرین') : i18n.t('تمرین جدید') }}</h3>
             <div class="space-y-4">
               <div>
@@ -382,9 +383,13 @@ export class WorkoutComponent implements OnInit {
   }
 
   onDropSession(event: CdkDragDrop<WorkoutSession[]>) {
+    if (event.previousIndex === event.currentIndex) return;
     const reordered = [...this.sessions()];
     moveItemInArray(reordered, event.previousIndex, event.currentIndex);
     this.sessions.set(reordered);
+    this.api.reorderWorkoutSessions(reordered.map(session => session.id)).subscribe({
+      error: () => this.loadSessions(),
+    });
   }
 
   isLogged(sessionId: number, date: string): boolean {
@@ -493,38 +498,21 @@ export class WorkoutComponent implements OnInit {
     this.showExerciseModal.set(true);
   }
 
-  deleteExercise(sessionId: number, exerciseId: number) {
-    const session = this.sessions().find(s => s.id === sessionId);
-    if (!session) return;
-    const updatedExercises = session.exercises.filter(e => e.id !== exerciseId);
-    this.api.updateWorkoutSession(sessionId, { exercises: updatedExercises as Exercise[] }).subscribe({
-      next: () => this.loadSessions()
-    });
+  deleteExercise(exerciseId: number) {
+    this.api.deleteExercise(exerciseId).subscribe({ next: () => this.loadSessions() });
   }
 
   saveExercise() {
-    const session = this.sessions().find(s => s.id === this.selectedSessionId());
-    if (!session) return;
+    const sessionId = this.selectedSessionId();
+    if (!sessionId) return;
 
-    if (this.editingExercise()) {
-      const exercise = this.editingExercise()!;
-      const updatedExercises = session.exercises.map(e =>
-        e.id === exercise.id ? { ...e, ...this.exerciseForm } : e
-      );
-      this.api.updateWorkoutSession(session.id, { exercises: updatedExercises as Exercise[] }).subscribe({
-        next: () => { this.loadSessions(); this.closeExerciseModal(); }
-      });
-    } else {
-      const newExercise: Partial<Exercise> = {
-        ...this.exerciseForm,
-        sessionId: session.id,
-        order: session.exercises.length
-      };
-      const updatedExercises = [...session.exercises, newExercise] as Exercise[];
-      this.api.updateWorkoutSession(session.id, { exercises: updatedExercises }).subscribe({
-        next: () => { this.loadSessions(); this.closeExerciseModal(); }
-      });
-    }
+    const exercise = this.editingExercise();
+    const save = exercise
+      ? this.api.updateExercise(exercise.id, this.exerciseForm)
+      : this.api.createExercise(sessionId, this.exerciseForm);
+    save.subscribe({
+      next: () => { this.loadSessions(); this.closeExerciseModal(); },
+    });
   }
 
   closeExerciseModal() {

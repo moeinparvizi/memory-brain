@@ -44,11 +44,11 @@ router.get('/daily', async (req, res, next) => {
     if (habits.length > 0) {
       const pct = Math.round((doneHabits.length / habits.length) * 100);
       if (pct === 100) {
-        sections.push({ icon: '🎯', title: t('عادت‌ها', 'Habits'), text: t(`عالی! تمام ${habits.length} عادت امروز را انجام دادید.`, `Great! You completed all ${habits.length} habits today.`), mood: 'great' });
+        sections.push({ icon: 'target', title: t('عادت‌ها', 'Habits'), text: t(`عالی! تمام ${habits.length} عادت امروز را انجام دادید.`, `Great! You completed all ${habits.length} habits today.`), mood: 'great' });
       } else if (pct >= 50) {
-        sections.push({ icon: '✅', title: t('عادت‌ها', 'Habits'), text: t(`${doneHabits.length} از ${habits.length} عادت انجام شده (${pct}%). ${missedHabits} عادت باقی مانده.`, `${doneHabits.length} of ${habits.length} habits completed (${pct}%). ${missedHabits} remaining.`), mood: 'good' });
+        sections.push({ icon: 'habit', title: t('عادت‌ها', 'Habits'), text: t(`${doneHabits.length} از ${habits.length} عادت انجام شده (${pct}%). ${missedHabits} عادت باقی مانده.`, `${doneHabits.length} of ${habits.length} habits completed (${pct}%). ${missedHabits} remaining.`), mood: 'good' });
       } else {
-        sections.push({ icon: '⚠️', title: t('عادت‌ها', 'Habits'), text: t(`فقط ${doneHabits.length} از ${habits.length} عادت انجام شده. فردا بهتر خواهد بود!`, `Only ${doneHabits.length} of ${habits.length} habits completed. Tomorrow is a fresh start!`), mood: 'needs-work' });
+        sections.push({ icon: 'warning', title: t('عادت‌ها', 'Habits'), text: t(`فقط ${doneHabits.length} از ${habits.length} عادت انجام شده. فردا بهتر خواهد بود!`, `Only ${doneHabits.length} of ${habits.length} habits completed. Tomorrow is a fresh start!`), mood: 'needs-work' });
       }
     }
 
@@ -59,10 +59,10 @@ router.get('/daily', async (req, res, next) => {
     if (allSupplements.length > 0) {
       const pct = Math.round((takenCount / allSupplements.length) * 100);
       if (pct === 100) {
-        sections.push({ icon: '💊', title: t('مکمل‌ها', 'Supplements'), text: t(`تمام ${allSupplements.length} مکمل مصرف شد.`, `All ${allSupplements.length} supplements taken.`), mood: 'great' });
+        sections.push({ icon: 'pill', title: t('مکمل‌ها', 'Supplements'), text: t(`تمام ${allSupplements.length} مکمل مصرف شد.`, `All ${allSupplements.length} supplements taken.`), mood: 'great' });
       } else {
         const pending = allSupplements.length - takenCount;
-        sections.push({ icon: '💊', title: t('مکمل‌ها', 'Supplements'), text: t(`${takenCount} از ${allSupplements.length} مکمل مصرف شده. ${pending} مکمل باقی مانده.`, `${takenCount} of ${allSupplements.length} supplements taken. ${pending} remaining.`), mood: pct >= 50 ? 'good' : 'needs-work' });
+        sections.push({ icon: 'pill', title: t('مکمل‌ها', 'Supplements'), text: t(`${takenCount} از ${allSupplements.length} مکمل مصرف شده. ${pending} مکمل باقی مانده.`, `${takenCount} of ${allSupplements.length} supplements taken. ${pending} remaining.`), mood: pct >= 50 ? 'good' : 'needs-work' });
       }
     }
 
@@ -73,7 +73,7 @@ router.get('/daily', async (req, res, next) => {
       return b.startTime <= current && current < b.endTime;
     });
     if (activeBlocks.length > 0) {
-      sections.push({ icon: '📅', title: t('برنامه الان', 'Current schedule'), text: t(`الان وقت "${activeBlocks[0].activity}" است.`, `It is time for "${activeBlocks[0].activity}".`), mood: 'neutral' });
+      sections.push({ icon: 'calendar', title: t('برنامه الان', 'Current schedule'), text: t(`الان وقت "${activeBlocks[0].activity}" است.`, `It is time for "${activeBlocks[0].activity}".`), mood: 'neutral' });
     }
 
     // Roadmap
@@ -82,7 +82,7 @@ router.get('/daily', async (req, res, next) => {
       const completedTasks = inProgress.tasks.filter(t => t.done).length;
       const totalTasks = inProgress.tasks.length;
       const progress = phaseProgress(inProgress);
-      sections.push({ icon: '🗺️', title: t('نقشه راه', 'Roadmap'), text: t(`فاز "${inProgress.title}": ${completedTasks}/${totalTasks} تسک تکمیل شده (${progress}%).`, `Phase "${inProgress.title}": ${completedTasks}/${totalTasks} tasks completed (${progress}%).`), mood: progress >= 70 ? 'great' : progress >= 30 ? 'good' : 'needs-work' });
+      sections.push({ icon: 'map', title: t('نقشه راه', 'Roadmap'), text: t(`فاز "${inProgress.title}": ${completedTasks}/${totalTasks} تسک تکمیل شده (${progress}%).`, `Phase "${inProgress.title}": ${completedTasks}/${totalTasks} tasks completed (${progress}%).`), mood: progress >= 70 ? 'great' : progress >= 30 ? 'good' : 'needs-work' });
     }
 
     // Workout
@@ -92,7 +92,7 @@ router.get('/daily', async (req, res, next) => {
     if (weekWorkouts > 0) {
       const storedGoal = Number(workoutGoal?.value);
       const goal = Number.isInteger(storedGoal) && storedGoal >= 1 && storedGoal <= 7 ? storedGoal : 3;
-      sections.push({ icon: '🏋️', title: t('ورزش', 'Workout'), text: t(`این هفته ${weekWorkouts} روز ورزش کردید. هدف هفتگی: ${goal} روز.`, `You exercised on ${weekWorkouts} ${weekWorkouts === 1 ? "day" : "days"} this week. Weekly goal: ${goal} ${goal === 1 ? "day" : "days"}.`), mood: weekWorkouts >= goal ? 'great' : 'good' });
+      sections.push({ icon: 'workout', title: t('ورزش', 'Workout'), text: t(`این هفته ${weekWorkouts} روز ورزش کردید. هدف هفتگی: ${goal} روز.`, `You exercised on ${weekWorkouts} ${weekWorkouts === 1 ? "day" : "days"} this week. Weekly goal: ${goal} ${goal === 1 ? "day" : "days"}.`), mood: weekWorkouts >= goal ? 'great' : 'good' });
     }
 
     // Overall score
@@ -102,10 +102,10 @@ router.get('/daily', async (req, res, next) => {
     const overallPct = sections.length > 0 ? Math.round((totalScore / maxScore) * 100) : 50;
 
     let overallMood = t('روز خوبی دارید!', 'You are having a good day!');
-    if (overallPct >= 80) overallMood = t('روز عالی‌ای دارید! 🌟', 'You are having a great day! 🌟');
-    else if (overallPct >= 50) overallMood = t('روز خوبی دارید! 👍', 'You are having a good day! 👍');
-    else if (overallPct >= 25) overallMood = t('روز متوسطی دارید. 💪', 'Keep going. You can do this! 💪');
-    else overallMood = t('فردا روز بهتری خواهد بود! 🌱', 'Tomorrow is a fresh start! 🌱');
+    if (overallPct >= 80) overallMood = t('روز عالی‌ای دارید!', 'You are having a great day!');
+    else if (overallPct >= 50) overallMood = t('روز خوبی دارید!', 'You are having a good day!');
+    else if (overallPct >= 25) overallMood = t('روز متوسطی دارید.', 'Keep going. You can do this!');
+    else overallMood = t('فردا روز بهتری خواهد بود!', 'Tomorrow is a fresh start!');
 
     res.json({
       date: dateKey(today),

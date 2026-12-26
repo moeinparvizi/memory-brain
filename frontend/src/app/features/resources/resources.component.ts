@@ -1,3 +1,4 @@
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { Resource } from '../../shared/models/resource.model';
 @Component({
   selector: 'app-resources',
   standalone: true,
-  imports: [FormsModule, EmptyStateComponent, ConfirmDialogComponent],
+  imports: [IconComponent, FormsModule, EmptyStateComponent, ConfirmDialogComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -30,30 +31,30 @@ import { Resource } from '../../shared/models/resource.model';
           (click)="filterType.set('book')"
           [class]="filterType() === 'book' ? 'btn-primary' : 'btn-ghost'"
         >
-          {{ i18n.t('📖 کتاب') }}
+          <app-icon name="book"></app-icon> {{ i18n.t('کتاب') }}
         </button>
         <button
           (click)="filterType.set('course')"
           [class]="filterType() === 'course' ? 'btn-primary' : 'btn-ghost'"
         >
-          {{ i18n.t('🎓 دوره') }}
+          <app-icon name="course"></app-icon> {{ i18n.t('دوره') }}
         </button>
         <button
           (click)="filterType.set('website')"
           [class]="filterType() === 'website' ? 'btn-primary' : 'btn-ghost'"
         >
-          {{ i18n.t('🌐 وبسایت') }}
+          <app-icon name="globe"></app-icon> {{ i18n.t('وبسایت') }}
         </button>
         <button
           (click)="filterType.set('youtube')"
           [class]="filterType() === 'youtube' ? 'btn-primary' : 'btn-ghost'"
         >
-          {{ i18n.t('🎬 یوتیوب') }}
+          <app-icon name="video"></app-icon> {{ i18n.t('یوتیوب') }}
         </button>
       </div>
 
       @if (filteredResources().length === 0) {
-        <app-empty-state [message]="i18n.t('منبعی ثبت نشده')" icon="📚"></app-empty-state>
+        <app-empty-state [message]="i18n.t('منبعی ثبت نشده')" icon="books"></app-empty-state>
       } @else {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           @for (resource of filteredResources(); track resource.id) {
@@ -61,7 +62,7 @@ import { Resource } from '../../shared/models/resource.model';
               <div class="flex items-start justify-between">
                 <div class="flex-1">
                   <div class="flex items-center gap-2 mb-2">
-                    <span class="text-lg">{{ getTypeIcon(resource.type) }}</span>
+                    <span class="text-lg"><app-icon [name]="getTypeIcon(resource.type)"></app-icon></span>
                     <span [class]="getTypeBadgeClass(resource.type)">{{ getTypeText(resource.type) }}</span>
                   </div>
                   <h3 class="font-semibold">{{ resource.name }}</h3>
@@ -72,13 +73,13 @@ import { Resource } from '../../shared/models/resource.model';
                       target="_blank"
                       class="text-sm text-primary-400 hover:text-primary-300 mt-2 inline-block"
                     >
-                      {{ i18n.t('🔗 مشاهده لینک') }}
+                      <app-icon name="link"></app-icon> {{ i18n.t('مشاهده لینک') }}
                     </a>
                   }
                 </div>
                 <div class="flex gap-1">
-                  <button (click)="editResource(resource)" class="p-2 hover:bg-dark-hover rounded-lg">✏️</button>
-                  <button (click)="deleteResource(resource.id)" class="p-2 hover:bg-dark-hover rounded-lg">🗑️</button>
+                  <button (click)="editResource(resource)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                  <button (click)="deleteResource(resource.id)" class="p-2 hover:bg-dark-hover rounded-lg" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                 </div>
               </div>
             </div>
@@ -88,7 +89,7 @@ import { Resource } from '../../shared/models/resource.model';
 
       @if (showModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up">
             <h3 class="text-lg font-semibold mb-4">{{ editingResource() ? i18n.t('ویرایش منبع') : i18n.t('منبع جدید') }}</h3>
             <div class="space-y-4">
               <div>
@@ -214,11 +215,11 @@ export class ResourcesComponent implements OnInit {
 
   getTypeIcon(type: string | null): string {
     switch (type) {
-      case 'book': return '📖';
-      case 'course': return '🎓';
-      case 'website': return '🌐';
-      case 'youtube': return '🎬';
-      default: return '📄';
+      case 'book': return 'book';
+      case 'course': return 'course';
+      case 'website': return 'globe';
+      case 'youtube': return 'video';
+      default: return 'file';
     }
   }
 

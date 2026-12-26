@@ -18,12 +18,12 @@ module.exports = {
           900: '#3b0764',
         },
         galaxy: {
-          bg: '#0a0a1a',
+          bg: 'var(--canvas)',
           deep: '#050510',
-          card: 'rgba(15, 15, 35, 0.6)',
+          card: 'var(--surface)',
           glass: 'rgba(255, 255, 255, 0.03)',
-          border: 'rgba(139, 92, 246, 0.15)',
-          hover: 'rgba(139, 92, 246, 0.08)',
+          border: 'var(--edge)',
+          hover: 'var(--control)',
           glow: 'rgba(139, 92, 246, 0.4)',
           nebula1: 'rgba(139, 92, 246, 0.12)',
           nebula2: 'rgba(59, 130, 246, 0.10)',
@@ -31,10 +31,10 @@ module.exports = {
           star: 'rgba(255, 255, 255, 0.7)',
         },
         dark: {
-          bg: '#0a0a1a',
-          card: 'rgba(15, 15, 35, 0.6)',
-          border: 'rgba(139, 92, 246, 0.15)',
-          hover: 'rgba(139, 92, 246, 0.08)',
+          bg: 'var(--canvas)',
+          card: 'var(--surface)',
+          border: 'var(--edge)',
+          hover: 'var(--control)',
         }
       },
       fontFamily: {

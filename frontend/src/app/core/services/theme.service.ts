@@ -15,17 +15,8 @@ export class ThemeService {
   }
 
   private applyTheme(theme: 'dark' | 'light') {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-      document.documentElement.classList.remove('light');
-      document.body.classList.add('bg-slate-900', 'text-white');
-      document.body.classList.remove('bg-white', 'text-slate-900');
-    } else {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.classList.add('light');
-      document.body.classList.remove('bg-slate-900', 'text-white');
-      document.body.classList.add('bg-white', 'text-slate-900');
-    }
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.classList.toggle('light', theme === 'light');
     localStorage.setItem('theme', theme);
   }
 

@@ -1,3 +1,5 @@
+import { IconPickerComponent } from '../../shared/components/icon/icon-picker.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LocaleService } from '../../core/services/locale.service';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +12,7 @@ import { Habit, HabitLog } from '../../shared/models/habit.model';
 @Component({
   selector: 'app-habits',
   standalone: true,
-  imports: [FormsModule, DragDropModule, EmptyStateComponent, ConfirmDialogComponent],
+  imports: [IconComponent, IconPickerComponent, FormsModule, DragDropModule, EmptyStateComponent, ConfirmDialogComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between">
@@ -21,12 +23,12 @@ import { Habit, HabitLog } from '../../shared/models/habit.model';
       </div>
 
       @if (habits().length === 0) {
-        <app-empty-state [message]="i18n.t('عادتی ثبت نشده')" icon="✅"></app-empty-state>
+        <app-empty-state [message]="i18n.t('عادتی ثبت نشده')" icon="habit"></app-empty-state>
       } @else {
         <!-- Weekly Overview -->
         <div class="card">
           <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
-            <span>📊</span> {{ i18n.t('نمودار هفتگی') }}
+            <span><app-icon name="chart"></app-icon></span> {{ i18n.t('نمودار هفتگی') }}
           </h3>
           <div class="grid grid-cols-7 gap-2">
             @for (day of weekDays; track day.date) {
@@ -62,12 +64,13 @@ import { Habit, HabitLog } from '../../shared/models/habit.model';
         </div>
 
         <!-- Habits Table with Drag & Drop -->
-        <div class="card overflow-x-auto">
+        <div class="card">
           <div class="flex items-center gap-2 mb-4 text-sm text-slate-400">
-            <span>🔄</span>
+            <span><app-icon name="refresh"></app-icon></span>
             <span>{{ i18n.t('ردیف‌ها را بکشید و رها کنید تا ترتیب تغییر کند') }}</span>
           </div>
-          <table class="w-full">
+          <div class="overflow-x-auto">
+          <table class="w-full min-w-[730px]">
             <thead>
               <tr class="border-b border-dark-border">
                 <th class="w-10"></th>
@@ -87,11 +90,11 @@ import { Habit, HabitLog } from '../../shared/models/habit.model';
                   [style.cursor]="'grab'"
                 >
                   <td class="w-10 text-center text-slate-500">
-                    <span class="drag-handle">⠿</span>
+                    <span class="drag-handle"><app-icon name="grip"></app-icon></span>
                   </td>
                   <td class="py-3 px-4">
                     <div class="flex items-center gap-2">
-                      <span>{{ habit.emoji || '✅' }}</span>
+                      <span><app-icon [name]="habit.emoji" fallback="habit"></app-icon></span>
                       <span class="font-medium">{{ habit.name }}</span>
                       @if (!habit.active) {
                         <span class="badge badge-secondary text-xs">{{ i18n.t('غیرفعال') }}</span>
@@ -107,29 +110,30 @@ import { Habit, HabitLog } from '../../shared/models/habit.model';
                           ? 'bg-green-500 text-white scale-110'
                           : 'bg-slate-700 hover:bg-slate-600 hover:scale-105'"
                       >
-                        {{ isHabitDone(habit.id, day.date) ? '✓' : '' }}
+                        @if (isHabitDone(habit.id, day.date)) { <app-icon name="check"></app-icon> }
                       </button>
                     </td>
                   }
                   <td class="text-center py-3 px-4">
-                    <span class="badge badge-warning">{{ i18n.t('{p0} روز', { p0: getStreak(habit.id) }) }}</span>
+                    <span class="badge badge-warning inline-block whitespace-nowrap">{{ i18n.t('{p0} روز', { p0: getStreak(habit.id) }) }}</span>
                   </td>
                   <td class="text-center py-3 px-4">
                     <div class="flex gap-1 justify-center">
-                      <button (click)="editHabit(habit)" class="p-1 hover:bg-dark-hover rounded">✏️</button>
-                      <button (click)="deleteHabit(habit.id)" class="p-1 hover:bg-dark-hover rounded">🗑️</button>
+                      <button (click)="editHabit(habit)" class="p-1 hover:bg-dark-hover rounded" [attr.aria-label]="i18n.t('ویرایش')"><app-icon name="edit"></app-icon></button>
+                      <button (click)="deleteHabit(habit.id)" class="p-1 hover:bg-dark-hover rounded" [attr.aria-label]="i18n.t('حذف')"><app-icon name="trash"></app-icon></button>
                     </div>
                   </td>
                 </tr>
               }
             </tbody>
           </table>
+          </div>
         </div>
       }
 
       @if (showModal()) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in">
-          <div class="bg-dark-card border border-dark-border rounded-xl p-6 max-w-md w-full mx-4 animate-slide-up">
+          <div class="glass-dialog p-6 max-w-md w-full mx-4 animate-slide-up">
             <h3 class="text-lg font-semibold mb-4">{{ editingHabit() ? i18n.t('ویرایش عادت') : i18n.t('عادت جدید') }}</h3>
             <div class="space-y-4">
               <div>
@@ -137,8 +141,8 @@ import { Habit, HabitLog } from '../../shared/models/habit.model';
                 <input [(ngModel)]="form.name" class="input-field" [placeholder]="i18n.t('نام عادت')">
               </div>
               <div>
-                <label class="label">{{ i18n.t('ایموجی') }}</label>
-                <input [(ngModel)]="form.emoji" class="input-field" placeholder="✅">
+                <label class="label">{{ i18n.t('آیکن') }}</label>
+                <app-icon-picker [value]="form.emoji" (valueChange)="form.emoji = $event" fallback="habit"></app-icon-picker>
               </div>
               <div>
                 <label class="label">{{ i18n.t('رنگ') }}</label>

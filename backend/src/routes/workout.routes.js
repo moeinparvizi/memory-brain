@@ -11,6 +11,7 @@ router.get('/sessions', async (req, res, next) => {
   try {
     const sessions = await prisma.workoutSession.findMany({
       where: { userId: req.userId },
+      orderBy: [{ order: 'asc' }, { id: 'asc' }],
       include: { exercises: { orderBy: { order: 'asc' } } },
     });
     res.json(sessions);
@@ -19,12 +20,36 @@ router.get('/sessions', async (req, res, next) => {
   }
 });
 
+router.patch('/sessions/reorder', async (req, res, next) => {
+  const { orderedIds } = req.body;
+  if (!Array.isArray(orderedIds) || !orderedIds.length ||
+    orderedIds.some(id => !Number.isSafeInteger(id) || id < 1 || id > 2147483647) ||
+    new Set(orderedIds).size !== orderedIds.length) {
+    return res.status(400).json({ error: 'Invalid session order' });
+  }
+
+  try {
+    await prisma.$transaction(orderedIds.map((id, order) =>
+      prisma.workoutSession.update({ where: { id, userId: req.userId }, data: { order } })
+    ));
+    res.sendStatus(204);
+  } catch (error) {
+    if (error.code === 'P2025') return res.status(404).json({ error: 'Record not found' });
+    next(error);
+  }
+});
+
 router.post('/sessions', async (req, res, next) => {
   try {
     const { day, startTime, endTime, type, duration, exercises } = req.body;
+    const last = await prisma.workoutSession.aggregate({
+      where: { userId: req.userId },
+      _max: { order: true },
+    });
     const session = await prisma.workoutSession.create({
       data: {
         userId: req.userId,
+        order: (last._max.order ?? -1) + 1,
         day,
         startTime,
         endTime,

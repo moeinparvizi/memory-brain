@@ -78,8 +78,13 @@ router.get('/', async (req, res, next) => {
 router.post('/', async (req, res, next) => {
   try {
     const { timeSlotId, name, dose, notes, category, order } = req.body;
+    let finalOrder = order;
+    if (finalOrder == null) {
+      const last = await prisma.supplement.aggregate({ where: { timeSlotId }, _max: { order: true } });
+      finalOrder = (last._max.order ?? -1) + 1;
+    }
     const supplement = await prisma.supplement.create({
-      data: { timeSlotId, name, dose, notes, category, order },
+      data: { timeSlotId, name, dose, notes, category, order: finalOrder },
     });
     res.status(201).json(supplement);
   } catch (err) {
