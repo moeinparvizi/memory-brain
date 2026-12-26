@@ -1,3 +1,4 @@
+import { AccountPasswordComponent } from './account-password.component';
 import { ThemeService } from '../../core/services/theme.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LanguageSwitcherComponent } from '../../shared/components/language-switcher.component';
@@ -10,7 +11,7 @@ import { ApiService } from '../../core/services/api.service';
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [IconComponent, LanguageSwitcherComponent, ConfirmDialogComponent],
+  imports: [IconComponent, LanguageSwitcherComponent, ConfirmDialogComponent, AccountPasswordComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center gap-3">
@@ -30,6 +31,8 @@ import { ApiService } from '../../core/services/api.service';
         <app-language-switcher></app-language-switcher>
         <p class="text-sm text-slate-400">{{ i18n.t('انتخاب زبان در این مرورگر ذخیره می‌شود.') }}</p>
       </div>
+
+      <app-account-password></app-account-password>
 
       <!-- Export -->
       <div class="card">

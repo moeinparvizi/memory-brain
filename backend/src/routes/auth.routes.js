@@ -196,7 +196,7 @@ router.get('/me', async (req, res, next) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    res.json({ id: user.id, email: user.email, name: user.name, avatar: user.avatar });
+    res.json({ id: user.id, email: user.email, name: user.name, avatar: user.avatar, firebaseUid: user.firebaseUid });
   } catch (err) {
     next(err);
   }

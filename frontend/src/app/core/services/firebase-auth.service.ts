@@ -47,6 +47,34 @@ export class FirebaseAuthService {
     const { sendPasswordResetEmail } = await import('firebase/auth');
     await sendPasswordResetEmail(await this.auth(), email);
   }
+
+  async setPassword(
+    account: { firebaseUid: string; email: string },
+    password: string,
+    verification: { method: 'google' } | { method: 'password'; currentPassword: string },
+    sessionIsCurrent: () => boolean,
+  ) {
+    const {
+      GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, updatePassword, signOut,
+    } = await import('firebase/auth');
+    const auth = await this.auth();
+    const google = new GoogleAuthProvider();
+    google.setCustomParameters({ login_hint: account.email });
+    try {
+      const { user } = verification.method === 'google'
+        ? await signInWithPopup(auth, google)
+        : await signInWithEmailAndPassword(auth, account.email, verification.currentPassword);
+      if (user.uid !== account.firebaseUid || !user.emailVerified || !sessionIsCurrent()) {
+        throw { code: 'auth/account-mismatch' };
+      }
+
+      // Firebase sets or updates the password on the existing UID.
+      await updatePassword(user, password);
+    } finally {
+      await signOut(auth).catch(() => undefined);
+    }
+  }
+
   async clear() {
     if (!this.authPromise) return;
     const { signOut } = await import('firebase/auth');

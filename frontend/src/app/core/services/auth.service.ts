@@ -63,6 +63,10 @@ export class AuthService {
     return this.tokenSignal();
   }
 
+  getAccount() {
+    return this.http.get<{ firebaseUid: string | null; email: string | null }>(`${environment.apiUrl}/auth/me`);
+  }
+
   refreshToken() {
     return this.http.post<any>(`${environment.apiUrl}/auth/refresh`, {}).pipe(
       tap(response => {

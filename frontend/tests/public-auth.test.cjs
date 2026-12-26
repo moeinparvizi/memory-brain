@@ -92,3 +92,53 @@ test('missing Firebase configuration is unavailable and cannot initialize authen
   const service = new FirebaseAuthService(); assert.equal(service.available, false);
   await assert.rejects(service.auth(), error => error.code === 'auth/unavailable');
 });
+
+test('password can be set after fresh Google verification on the same Firebase UID', async () => {
+  const account = { firebaseUid: 'same-uid', email: 'reader@example.com' };
+  const user = { uid: account.firebaseUid, emailVerified: true };
+  const auth = { currentUser: null };
+  let saved = 0;
+  let cleared = 0;
+  authSdk = {
+    GoogleAuthProvider: class { setCustomParameters(params) { assert.equal(params.login_hint, account.email); } },
+    signInWithPopup: async () => ({ user }),
+    updatePassword: async (target, password) => {
+      assert.equal(target, user);
+      assert.equal(password, 'new-test-password');
+      saved++;
+    },
+    signOut: async () => { cleared++; },
+  };
+  const service = new FirebaseAuthService();
+  service.auth = async () => auth;
+  await service.setPassword(account, 'new-test-password', { method: 'google' }, () => true);
+  assert.equal(saved, 1);
+  assert.equal(cleared, 1);
+});
+
+test('password changes require fresh credentials for the active account and never write for another UID', async () => {
+  const account = { firebaseUid: 'same-uid', email: 'reader@example.com' };
+  let uid = 'different-uid';
+  let saved = 0;
+  let cleared = 0;
+  authSdk = {
+    GoogleAuthProvider: class { setCustomParameters() {} },
+    signInWithEmailAndPassword: async (auth, email, password) => {
+      assert.equal(email, account.email);
+      assert.equal(password, 'current-test-password');
+      return { user: { uid, emailVerified: true } };
+    },
+    updatePassword: async () => { saved++; },
+    signOut: async () => { cleared++; },
+  };
+  const service = new FirebaseAuthService();
+  service.auth = async () => ({ currentUser: null });
+  const verification = { method: 'password', currentPassword: 'current-test-password' };
+  const mismatch = error => error.code === 'auth/account-mismatch';
+  await assert.rejects(service.setPassword(account, 'new-test-password', verification, () => true), mismatch);
+  uid = account.firebaseUid;
+  await assert.rejects(service.setPassword(account, 'new-test-password', verification, () => false), mismatch);
+  await service.setPassword(account, 'new-test-password', verification, () => true);
+  assert.equal(saved, 1);
+  assert.equal(cleared, 3);
+});
