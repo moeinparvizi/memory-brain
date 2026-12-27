@@ -37,24 +37,28 @@ function locale(stored = null, blocked = false) {
   const service = runInInjectionContext(Injector.create({ providers: [{provide: DOCUMENT, useValue: doc}] }), () => new LocaleService());
   return { service, attrs, storage };
 }
-test('English selection changes document direction and persists across reloads', () => {
+test('English is the default and an explicit Persian choice persists across reloads', () => {
   const {service, attrs, storage} = locale();
-  assert.equal(service.language(), 'fa');
-  service.setLanguage('en');
+  assert.equal(service.language(), 'en');
   assert.equal(service.t('داشبورد'), 'Dashboard');
   assert.equal(attrs.lang, 'en');
   assert.equal(attrs.dir, 'ltr');
-  assert.equal(storage.get('memory-brain-language'), 'en');
-  assert.equal(locale('en').service.language(), 'en');
   service.setLanguage('fa');
+  assert.equal(attrs.lang, 'fa');
   assert.equal(attrs.dir, 'rtl');
   assert.equal(service.t('داشبورد'), 'داشبورد');
-});
-test('blocked storage and unsupported saved language fall back safely', () => {
-  assert.equal(locale('de').service.language(), 'fa');
-  const {service} = locale(null, true);
+  assert.equal(storage.get('memory-brain-language'), 'fa');
+  assert.equal(locale('fa').service.language(), 'fa');
   service.setLanguage('en');
+  assert.equal(storage.get('memory-brain-language'), 'en');
+  assert.equal(locale('en').service.language(), 'en');
+});
+test('blocked storage and unsupported saved language fall back to English', () => {
+  assert.equal(locale('de').service.language(), 'en');
+  const {service} = locale(null, true);
   assert.equal(service.language(), 'en');
+  service.setLanguage('fa');
+  assert.equal(service.language(), 'fa');
 });
 test('locale formats numbers and dates while preserving currency and user content', () => {
   const {service} = locale('en');

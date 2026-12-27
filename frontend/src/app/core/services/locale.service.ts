@@ -50,7 +50,11 @@ export class LocaleService {
   }
 
   private readLanguage(): Language {
-    try { return this.document.defaultView?.localStorage.getItem(this.storageKey) === 'en' ? 'en' : 'fa'; } catch { return 'fa'; }
+    try {
+      return this.document.defaultView?.localStorage.getItem(this.storageKey) === 'fa' ? 'fa' : 'en';
+    } catch {
+      return 'en';
+    }
   }
 
   private updateDocument() {

@@ -8,8 +8,8 @@ import { LocaleService, Language } from '../../core/services/locale.service';
     <label class="flex flex-wrap items-center gap-3 text-sm">
       <span>{{ i18n.t('زبان برنامه') }}</span>
       <select class="select-field !w-auto" [value]="i18n.language()" (change)="selectLanguage($event)">
-        <option value="fa" lang="fa">فارسی</option>
         <option value="en" lang="en">English</option>
+        <option value="fa" lang="fa">فارسی</option>
       </select>
     </label>
   `,

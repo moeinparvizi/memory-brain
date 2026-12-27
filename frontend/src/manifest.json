@@ -1,7 +1,9 @@
 {
-  "name": "مموری مغز",
-  "short_name": "مموری مغز",
-  "description": "مدیریت زندگی شخصی",
+  "name": "Memory Brain",
+  "short_name": "Memory Brain",
+  "description": "Personal life management",
+  "lang": "en",
+  "dir": "ltr",
   "theme_color": "#0a0a1a",
   "background_color": "#0a0a1a",
   "display": "standalone",

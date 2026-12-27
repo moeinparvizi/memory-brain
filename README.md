@@ -18,7 +18,7 @@ Built with Angular 19, Express, Prisma, and PostgreSQL. The interface supports *
 
 ## Language settings
 
-Choose **فارسی** or **English** on the login page or under **Settings → App language**. The interface updates immediately and remembers your choice in the current browser. Dates, numbers, navigation, forms, and generated reports follow the selected language. User-entered names, notes, categories, and other saved content are preserved exactly as entered.
+**English** is the default. Choose **فارسی** or **English** on the login page or under **Settings → App language**. The interface updates immediately and remembers your choice in the current browser. Dates, numbers, navigation, forms, and generated reports follow the selected language. User-entered names, notes, categories, and other saved content are preserved exactly as entered.
 
 Weeks continue to run from Saturday through Friday in either language. Dates use the existing Gregorian calendar.
 
